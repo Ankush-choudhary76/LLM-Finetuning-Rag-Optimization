@@ -220,7 +220,7 @@ def generate_dataset():
     
     print(f"Splits -> Train: {len(train_data)}, Val: {len(val_data)}, Test: {len(test_data)}")
     
-    output_dir = "LLM-Engineering-Assignment/Task-1-Fine-Tuning/datasets"
+    output_dir = os.path.dirname(os.path.abspath(__file__))
     os.makedirs(output_dir, exist_ok=True)
     
     with open(f"{output_dir}/train.json", "w", encoding="utf-8") as f:

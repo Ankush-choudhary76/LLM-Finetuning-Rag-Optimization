@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Task 3: Local Model Optimization & Benchmarking Script
+Local Model Optimization & Quantization Benchmarking Script
 Model Family: Qwen2.5-1.5B-Instruct
 Quantizations Evaluated: Q4 (e.g. q4_K_M or q4_0) vs Q8 (e.g. q8_0)
 

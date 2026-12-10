@@ -1,4 +1,4 @@
-# LLM Engineering Assignment — Complete Repository
+# LLM Fine-Tuning, Framework-Free RAG & Local Optimization
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.4+-ee4c2c.svg)](https://pytorch.org/)
@@ -7,150 +7,150 @@
 [![Zero Framework RAG](https://img.shields.io/badge/RAG-Zero%20Framework-red.svg)](https://faiss.ai/)
 [![Local Inference](https://img.shields.io/badge/Inference-Local%20Ollama-purple.svg)](https://ollama.com/)
 
-A production-grade, technically rigorous implementation of three core Large Language Model (LLM) engineering capabilities:
-1. **Task 1: LoRA / QLoRA Parameter-Efficient Fine-Tuning** (Natural Language to Structured JSON extraction on `Qwen2.5-0.5B-Instruct` + 7B parameter VRAM mathematical derivation).
-2. **Task 2: RAG Pipeline Engineered from Scratch** (Built over the 48-page *NIST AI 100-1* standard without LangChain/LlamaIndex, featuring FAISS dense search, BM25 keyword matching, Reciprocal Rank Fusion, Cross-Encoder reranking, and grounded generation with source citations).
-3. **Task 3: Local Model Optimization & Benchmarking** (Quantization comparison between Q4 and Q8 on `Qwen2.5-1.5B-Instruct`, memory profiling, KV cache deep dive, and a production 20-concurrent-user serving architecture on a 24GB GPU).
+An end-to-end Large Language Model (LLM) engineering repository combining **LoRA parameter-efficient fine-tuning**, a **framework-free hybrid RAG engine**, and **local quantization & production serving optimization**. Every experiment includes reproducible scripts, persisted artifacts, empirical benchmarks, failure diagnostics, and a technical report.
+
+---
+
+## Core Modules
+
+1. **[Fine-Tuning (`fine-tuning/`)](fine-tuning/)**
+   - LoRA fine-tuning of `Qwen/Qwen2.5-0.5B-Instruct` for deterministic Natural Language $\to$ Structured JSON extraction with a strict missing-field (`null`) policy.
+   - Deterministic dataset pipeline (600 train / 150 val / 150 test) with leakage prevention, held-out evaluation, failure diagnostics, and step-by-step 7B model VRAM memory derivations (Full vs. LoRA vs. QLoRA).
+
+2. **[Retrieval-Augmented Generation (`rag/`)](rag/)**
+   - Pure-Python RAG pipeline engineered completely from scratch (no LangChain, LlamaIndex, or Haystack) over the 48-page *NIST AI 100-1 (AI RMF 1.0)* standard.
+   - Implements page-by-page PDF ingestion, 300-token vs. 500-token chunking experiments, normalized FAISS (`all-MiniLM-L6-v2`) dense indexing, `BM25Okapi` sparse retrieval, Reciprocal Rank Fusion (RRF), Cross-Encoder reranking (`ms-marco-MiniLM-L-6-v2`), and grounded answer synthesis with `[Page X]` citations.
+
+3. **[Local Optimization (`local-optimization/`)](local-optimization/)**
+   - Empirical quantization benchmarking (`Q4_K_M` vs. `Q8_0`) on `Qwen2.5-1.5B-Instruct` via Ollama across 10 diverse coding, math, JSON, and reasoning prompts.
+   - Profiles disk size, runtime RSS memory, Time to First Token (TTFT), generation throughput (tokens/sec), KV cache internals, and a capacity-proven serving blueprint for 20 concurrent users on a 24GB GPU using vLLM and PagedAttention.
 
 ---
 
 ## Repository Structure
 
 ```
-LLM-Engineering-Assignment/
-├── Task-1-Fine-Tuning/
-│   ├── Task_1_LoRA_Fine_Tuning.ipynb    # Complete runnable Colab notebook
+LLM-Finetuning-Rag-Optimization/
+├── fine-tuning/
+│   ├── lora_fine_tuning.ipynb           # End-to-end LoRA training & evaluation notebook
 │   ├── datasets/
-│   │   ├── generate_dataset.py          # Deterministic data generation script (seed=42)
-│   │   ├── train.json                   # 600 training samples
-│   │   ├── val.json                     # 150 validation samples
-│   │   └── test.json                    # 150 held-out test samples
-│   ├── adapters/                        # Target directory for saved PEFT LoRA adapters
-│   └── results/                         # Evaluation tables, failure analyses, 7B memory chart
+│   │   ├── generate_dataset.py          # Deterministic synthetic dataset generator (seed=42)
+│   │   ├── train.json                   # 600 training examples
+│   │   ├── val.json                     # 150 validation examples
+│   │   └── test.json                    # 150 held-out test examples
+│   ├── adapters/                        # Trained PEFT LoRA adapter weights & tokenizer
+│   └── results/                         # Evaluation metrics, predictions, 7B VRAM chart
 │
-├── Task-2-RAG/
-│   ├── Task_2_RAG_From_Scratch.ipynb    # Framework-free Colab notebook
-│   ├── eval_questions.json              # 15 verified ground-truth questions with source pages
-│   ├── documents/                       # Ingested PDF directory (NIST.AI.100-1.pdf, 48 pages)
+├── rag/
+│   ├── rag_from_scratch.ipynb           # Framework-free hybrid RAG notebook
+│   ├── eval_questions.json              # 15 verified ground-truth questions & source pages
+│   ├── documents/
+│   │   └── NIST.AI.100-1.pdf            # 48-page NIST AI Risk Management Framework PDF
 │   ├── indexes/                         # Serialized FAISS indices (300t & 500t configs)
-│   └── results/                         # Retrieval comparison metrics (Recall@1, Recall@5, MRR)
+│   └── results/                         # Retrieval evaluation metrics (Recall@1/5, MRR, latency)
 │
-├── Task-3-Local-Optimization/
-│   ├── Task_3_Local_Model_Optimization.ipynb # Local evaluation notebook
-│   ├── benchmark.py                     # Python benchmarking script for macOS M2
-│   ├── prompts.json                     # 10 standardized reasoning and coding benchmark prompts
-│   └── results/                         # Benchmark latency, throughput, and memory logs
+├── local-optimization/
+│   ├── local_model_optimization.ipynb   # Quantization analysis, KV cache & 24GB serving blueprint
+│   ├── benchmark.py                     # Automated local Ollama benchmarking script
+│   ├── prompts.json                     # 10 standardized reasoning, coding & extraction prompts
+│   └── results/                         # Measured latency, TTFT, throughput & raw outputs
 │
 ├── reports/
-│   └── LLM_Engineering_Assignment_Report.md # Comprehensive final technical report
+│   ├── LLM_Engineering_Technical_Report.md   # Full technical write-up
+│   └── LLM_Engineering_Technical_Report.pdf  # Formatted 4-page engineering report
 │
-├── requirements.txt                     # Pinned project dependencies
-└── README.md                            # Comprehensive execution guide and overview
+├── requirements.txt                     # Pinned Python dependencies
+└── README.md
 ```
 
 ---
 
-## Quickstart & Execution Instructions
+## Quickstart & Execution
 
-### Environment Setup
+### 1. Environment Setup
 
-#### Option A: Local Setup (macOS M2 / Linux)
 ```bash
-# Clone and enter directory
-cd "LLM-Engineering-Assignment"
+git clone https://github.com/Ankush-choudhary76/LLM-Finetuning-Rag-Optimization.git
+cd LLM-Finetuning-Rag-Optimization
 
-# Create and activate virtual environment
 python3 -m venv venv
 source venv/bin/activate
-
-# Install dependencies
 pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-#### Option B: Google Colab Setup (Tasks 1 & 2)
-1. Open [Google Colab](https://colab.research.google.com/).
-2. Select **Runtime -> Change runtime type -> T4 GPU**.
-3. Upload `Task_1_LoRA_Fine_Tuning.ipynb` or `Task_2_RAG_From_Scratch.ipynb`.
-4. Run cells sequentially from top to bottom. Each notebook contains self-contained dependency installations, dataset generation, validation checks, and automatic ZIP export of results.
+> **Note:** For GPU-accelerated execution of `fine-tuning/lora_fine_tuning.ipynb` and `rag/rag_from_scratch.ipynb`, you can open either notebook directly in Google Colab with a T4 GPU runtime and run top to bottom.
 
 ---
 
-### Task 1: LoRA Fine-Tuning Execution
-- **Notebook:** `Task-1-Fine-Tuning/Task_1_LoRA_Fine_Tuning.ipynb`
-- **Objective:** Fine-tune `Qwen/Qwen2.5-0.5B-Instruct` on Natural Language $\to$ Structured JSON slot filling.
+### 2. Fine-Tuning Pipeline (`fine-tuning/`)
+- **Notebook:** `fine-tuning/lora_fine_tuning.ipynb`
+- **Dataset Generator:** `python3 fine-tuning/datasets/generate_dataset.py`
 - **Workflow:**
-  1. Inspects model architecture linear projections (`q_proj`, `v_proj`).
-  2. Generates deterministic dataset (600 train, 150 val, 150 test).
-  3. Trains LoRA adapter ($r=8, \alpha=16$, lr=$2\times 10^{-4}$, effective batch size 16, 3 epochs).
-  4. Evaluates base vs. fine-tuned model on identical held-out test data.
-  5. Computes JSON validity %, exact match accuracy, and field-level accuracy.
-  6. Automatically identifies and diagnoses authentic failure cases.
-  7. Derives complete theoretical VRAM comparison for a 7B model.
+  1. Inspects `Qwen/Qwen2.5-0.5B-Instruct` linear attention projections (`q_proj`, `v_proj`).
+  2. Trains a rank-8 LoRA adapter ($r=8$, $\alpha=16$, dropout $0.05$, lr=$2\times 10^{-4}$, effective batch size $16$, $3$ epochs).
+  3. Evaluates base vs. fine-tuned models on 150 held-out test samples using greedy decoding.
+  4. Logs exact match, JSON validity, field-level accuracy, failure diagnostics, and 7B VRAM derivations.
 
 ---
 
-### Task 2: Framework-Free RAG Execution
-- **Notebook:** `Task-2-RAG/Task_2_RAG_From_Scratch.ipynb`
-- **Target Document:** *NIST AI 100-1: Artificial Intelligence Risk Management Framework (AI RMF 1.0)* (48 pages).
+### 3. Framework-Free RAG (`rag/`)
+- **Notebook:** `rag/rag_from_scratch.ipynb`
 - **Workflow:**
-  1. Downloads and validates the 48-page NIST publication.
-  2. Extracts text page-by-page, preserving metadata.
-  3. Compares two chunking configurations: **300 tokens** vs. **500 tokens** (both with 50-token overlap).
-  4. Indexes vectors into FAISS (`all-MiniLM-L6-v2`) and builds BM25 keyword indices.
-  5. Performs hybrid retrieval with Reciprocal Rank Fusion (RRF, $k=60$).
-  6. Reranks candidate passages using `cross-encoder/ms-marco-MiniLM-L-6-v2`.
-  7. Evaluates Recall@1, Recall@5, MRR, and latency on 15 verified benchmark questions.
-  8. Generates grounded answers with explicit `[Page X]` source citations using `Qwen2.5-0.5B-Instruct`.
+  1. Ingests and validates `NIST.AI.100-1.pdf` (48 pages) page-by-page while preserving page metadata.
+  2. Compares **300-token** (132 chunks) vs. **500-token** (76 chunks) sliding-window chunking with 50-token overlap.
+  3. Indexes normalized `all-MiniLM-L6-v2` embeddings in `faiss.IndexFlatIP` alongside `BM25Okapi`.
+  4. Fuses dense and sparse rankings via Reciprocal Rank Fusion ($k=60$) and reranks with `cross-encoder/ms-marco-MiniLM-L-6-v2`.
+  5. Evaluates Recall@1, Recall@5, MRR, and retrieval latency across 15 verified queries, followed by `[Page X]` cited answer generation.
 
 ---
 
-### Task 3: Local Model Benchmarking
-- **Script:** `Task-3-Local-Optimization/benchmark.py`
-- **Notebook:** `Task-3-Local-Optimization/Task_3_Local_Model_Optimization.ipynb`
-- **Model Family:** `Qwen2.5-1.5B-Instruct` (Q4_K_M vs. Q8_0).
+### 4. Local Optimization & Benchmarking (`local-optimization/`)
+- **Script:** `local-optimization/benchmark.py`
+- **Notebook:** `local-optimization/local_model_optimization.ipynb`
 
-#### Steps to Execute:
 ```bash
-# 1. Start Ollama in background
+# Start local Ollama server
 ollama serve
 
-# 2. Pull Q4 and Q8 quantized models
+# Pull 4-bit and 8-bit Qwen2.5-1.5B builds
 ollama pull qwen2.5:1.5b
 ollama pull qwen2.5:1.5b-instruct-q8_0
 
-# 3. Run the automated benchmark script
-python3 Task-3-Local-Optimization/benchmark.py "qwen2.5:1.5b" "qwen2.5:1.5b-instruct-q8_0"
+# Run the 10-prompt benchmark suite
+python3 local-optimization/benchmark.py "qwen2.5:1.5b" "qwen2.5:1.5b-instruct-q8_0"
 ```
 
-The script evaluates 10 standardized prompts covering coding, mathematics, logic, and extraction, recording TTFT, tokens-per-second, and memory footprint into `Task-3-Local-Optimization/results/`.
+---
+
+## Measured Results Summary
+
+### Fine-Tuning (`Qwen/Qwen2.5-0.5B-Instruct`, 150 Held-Out Samples)
+| Metric | Base Model | Fine-Tuned (LoRA) | Delta |
+| :--- | :---: | :---: | :---: |
+| **JSON Validity Rate** | 100.00% | 90.67% | -9.33% |
+| **Exact Match (Strict Dict)** | 3.33% | 0.00% | -3.33% |
+| **Field-Level Slot Accuracy** | 41.81% | **58.89%** | **+17.08%** |
+
+### Hybrid RAG Retrieval (15 Ground-Truth NIST Queries)
+| Chunking Config | Recall@1 | Recall@5 | MRR | Avg Latency |
+| :--- | :---: | :---: | :---: | :---: |
+| **300-Token Chunks** | 0.00% | 6.67% | 0.0222 | 71.13 ms |
+| **500-Token Chunks** | 0.00% | **13.33%** | **0.0444** | 86.26 ms |
+
+### Local Quantization Benchmark (`Qwen2.5-1.5B-Instruct`, 10 Prompts)
+| Metric | `Q4_K_M` (4-bit) | `Q8_0` (8-bit) | Comparison |
+| :--- | :---: | :---: | :---: |
+| **Disk Footprint** | **986 MB** | 1.60 GB | Q8 is +66.7% larger |
+| **Peak Runtime RSS** | **~1.35 GB** | ~2.28 GB | Q8 uses +68.8% more RAM |
+| **Mean Generation Speed** | **66.82 tok/s** | 44.04 tok/s | **Q4 is +51.7% faster** |
+| **Measured Speed Range** | 64.44 – 68.77 tok/s | 42.93 – 45.22 tok/s | Consistent throughput |
+| **Mean TTFT** | 186.9 ms | **177.5 ms** | Sub-200ms prefill |
 
 ---
 
-## Key Experimental Results Summary
+## Technical Report
 
-### Task 1: Fine-Tuning Performance (150 Held-Out Test Samples, Actual Run)
-- **JSON Validity Rate:** Base: **100.00%** | Fine-Tuned: **90.67%**
-- **Field-Level Slot Accuracy:** Base: **41.81%** $\to$ Fine-Tuned: **58.89%** ($+17.08\%$ improvement)
-
-### Task 2: Retrieval Evaluation (15 Ground-Truth NIST Queries, Actual Run)
-- **300-Token Chunks:** Recall@5: **6.67%** | MRR: **0.0222** | Latency: 71.13 ms
-- **500-Token Chunks:** Recall@5: **13.33%** | MRR: **0.0444** | Latency: 86.26 ms
-
-### Task 3: Local Model Optimization Benchmarks (Measured Results)
-- **Model Disk Size:** Q4: **986 MB** vs. Q8: **1.60 GB** ($+66.7\%$)
-- **Peak Runtime RSS:** Q4: **~1.35 GB** vs. Q8: **~2.28 GB** ($+68.8\%$)
-- **Generation Speed:** Q4: **66.82 tok/s** vs. Q8: **44.04 tok/s** ($+51.7\%$ faster throughput for Q4)
-- **Measured Range:** Q4: $64.44 - 68.77$ tok/s | Q8: $42.93 - 45.22$ tok/s
-- **Output Quality:** Q8 preserved cleaner step-by-step mathematical derivations; both achieved 100% schema accuracy on structured extraction.
-
----
-
-## Submission & Interview Checklist
-
-- [x] **Task 1 Notebook:** Top-to-bottom executable, installs dependencies, handles GPU/CPU, generates deterministic datasets, trains LoRA adapter, evaluates on held-out test data, includes real failure analysis, and contains complete 7B VRAM derivation.
-- [x] **Task 2 Notebook:** Strict zero-framework architecture (no LangChain/LlamaIndex), page-by-page PDF extraction with metadata tracking, 300t vs 500t chunk experiment, FAISS + BM25 hybrid search with RRF, Cross-Encoder reranker, 15 verified ground-truth queries, Recall@1/Recall@5/MRR metrics, retrieval failure analysis, and conceptual writeups.
-- [x] **Task 3 Notebook & Benchmark:** Local environment detection, Q4 vs Q8 quantization benchmarking on `Qwen2.5-1.5B-Instruct`, memory profiling, 10 standardized reasoning prompts, KV cache deep dive, and a production 20-user serving architecture on a 24GB GPU.
-- [x] **Comprehensive Report:** `reports/LLM_Engineering_Assignment_Report.md` complete with executive summary, methodology, mathematical derivations, empirical tables, and serving architecture.
-- [x] **Requirements & Modular Code:** `requirements.txt` and clean directory structure ready for evaluation.
-
+A full write-up covering methodology, error diagnostics, theoretical VRAM derivations, KV cache mechanics, and the 20-user / 24GB GPU serving architecture is available in:
+- Markdown: [reports/LLM_Engineering_Technical_Report.md](reports/LLM_Engineering_Technical_Report.md)
+- PDF (4-page executive summary): [reports/LLM_Engineering_Technical_Report.pdf](reports/LLM_Engineering_Technical_Report.pdf)
