@@ -7,6 +7,7 @@
 [![Zero Framework RAG](https://img.shields.io/badge/RAG-Zero%20Framework-red.svg)](https://faiss.ai/)
 [![Local Inference](https://img.shields.io/badge/Inference-Local%20Ollama-purple.svg)](https://ollama.com/)
 
+
 An end-to-end Large Language Model (LLM) engineering repository combining **LoRA parameter-efficient fine-tuning**, a **framework-free hybrid RAG engine**, and **local quantization & production serving optimization**. Every experiment includes reproducible scripts, persisted artifacts, empirical benchmarks, failure diagnostics, and a technical report.
 
 ---
